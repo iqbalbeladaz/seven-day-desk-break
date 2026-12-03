@@ -56,7 +56,9 @@ const ENTRY = LINES.join("\n");
 
 // The gate: /output/entry.txt must be UTF-8 text of 1 to 1000
 // characters, not only white space. Refuse to write anything that
-// breaks the gate.
+// breaks the gate. Also refuse a plan that is not a full seven days:
+// every day must be present, numbered, and timed, so a truncated
+// or half-written plan can never go out as the entry.
 function validate(text: string): void {
   const chars = [...text].length;
   if (chars < 1 || chars > 1000) {
@@ -64,6 +66,16 @@ function validate(text: string): void {
   }
   if (text.trim().length === 0) {
     throw new Error("entry is only white space");
+  }
+  for (let day = 1; day <= 7; day++) {
+    const marker = `Day ${day} —`;
+    if (!text.includes(marker)) {
+      throw new Error(`entry is missing ${marker}`);
+    }
+    const line = text.split("\n").find((l) => l.startsWith(marker));
+    if (!line || !/\d{2}:\d{2}/.test(line)) {
+      throw new Error(`Day ${day} has no time of day`);
+    }
   }
 }
 
